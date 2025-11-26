@@ -1,0 +1,52 @@
+version: '3.1'
+services:
+  redis:
+    image: redis:alpine
+    restart: always
+    #command: /bin/sh -c "redis-server --requirepass $$REDIS_HOST_PASSWORD"
+  postgres:
+    image: postgres:latest
+    restart: always
+    environment:
+      "POSTGRES_USER": sentry
+      "POSTGRES_PASSWORD": ABCabc123
+      "POSTGRES_DB": sentry
+    ports:
+      - "5432:5432"
+  sentry:
+    image: sentry
+    links:
+     - redis
+     - postgres
+    ports:
+     - 9200:9000
+    environment:
+      SENTRY_SECRET_KEY: t%7nlv4ol^==irdrbbv!_jb+8)tbfft1i8_=20y(f#l9qfb7g&
+      SENTRY_POSTGRES_HOST: postgres
+      SENTRY_DB_USER: sentry
+      SENTRY_DB_PASSWORD: ABCabc123
+      SENTRY_REDIS_HOST: redis
+  cron:
+    image: sentry
+    links:
+     - redis
+     - postgres
+    command: "sentry run cron"
+    environment:
+      SENTRY_SECRET_KEY: t%7nlv4ol^==irdrbbv!_jb+8)tbfft1i8_=20y(f#l9qfb7g&
+      SENTRY_POSTGRES_HOST: postgres
+      SENTRY_DB_USER: sentry
+      SENTRY_DB_PASSWORD: ABCabc123
+      SENTRY_REDIS_HOST: redis
+  worker:
+    image: sentry
+    links:
+     - redis
+     - postgres
+    command: "sentry run worker"
+    environment:
+      SENTRY_SECRET_KEY: t%7nlv4ol^==irdrbbv!_jb+8)tbfft1i8_=20y(f#l9qfb7g&
+      SENTRY_POSTGRES_HOST: postgres
+      SENTRY_DB_USER: sentry
+      SENTRY_DB_PASSWORD: ABCabc123
+      SENTRY_REDIS_HOST: redis
